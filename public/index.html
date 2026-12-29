@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Siddhi's 2027 Diary</title>
-<meta name="description" content="A private diary and planner for 2027.">
+<title>My 2027 Diary</title>
+<meta name="description" content="A private, encrypted diary and planner for 2027.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#6a5290">
 <link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest">
@@ -14,24 +14,40 @@
 <body>
 <form id="login" class="login" hidden>
 <svg viewBox="-32 -32 64 64" width="92" height="92" aria-hidden="true"><g fill="#f0a0b4"><ellipse cy="-15" rx="9" ry="14"/><ellipse cy="-15" rx="9" ry="14" transform="rotate(72)"/><ellipse cy="-15" rx="9" ry="14" transform="rotate(144)"/><ellipse cy="-15" rx="9" ry="14" transform="rotate(216)"/><ellipse cy="-15" rx="9" ry="14" transform="rotate(288)"/></g><circle r="8" fill="#f2c14e"/></svg>
-<h1>Siddhi’s 2027</h1>
-<label>Email<input type="email" id="email" required autocomplete="username"></label>
-<label>Password<input type="password" id="password" required autocomplete="current-password"></label>
+<h1>My 2027 Diary</h1>
+<p id="login-note" class="note-text"></p>
+<div class="f" hidden><output id="code-text"></output><div class="pair"><button type="button" id="code-copy">Copy</button><button type="button" id="code-save">Download</button></div><label class="tick"><input type="checkbox" id="saved" required> I have saved my recovery code</label></div>
+<label class="f">Email<input type="email" id="email" required autocomplete="username"></label>
+<label class="f"><span id="pw-label">Password</span><input type="password" id="password" required></label>
+<label class="f" hidden>Same password again<input type="password" id="again" required autocomplete="new-password"></label>
+<label class="f" hidden>Recovery code<input id="code" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX-…"></label>
+<label class="f" hidden>Type ERASE to confirm<input id="erase" required autocomplete="off"></label>
 <button id="login-go">Open my diary</button>
 <p id="login-msg" role="status"></p>
+<div id="login-links"></div>
+<p class="small">🔒 Encrypted on your device. <a href="privacy.html">Privacy</a></p>
 </form>
 <div id="diary" hidden>
-<header class="site"><a class="brand" href="#cover"><svg viewBox="-20 -20 40 40" width="30" height="30" aria-hidden="true"><g class="bg"><ellipse cy="-10" rx="6" ry="9" fill="#e3708a"/><ellipse cy="-10" rx="6" ry="9" fill="#e3708a" transform="rotate(72)"/><ellipse cy="-10" rx="6" ry="9" fill="#e3708a" transform="rotate(144)"/><ellipse cy="-10" rx="6" ry="9" fill="#e3708a" transform="rotate(216)"/><ellipse cy="-10" rx="6" ry="9" fill="#e3708a" transform="rotate(288)"/><circle r="6" fill="#f2c14e"/></g><g class="br"><circle r="18" fill="#17171a"/><circle r="13" fill="none" stroke="#e4262f" stroke-width="3.5"/><circle r="7" fill="#c9ccd2"/></g></svg><span id="brand"></span></a><span id="status" role="status">Opening your diary…</span><span class="switch"><button data-skinpick="garden">🌸 Blossom</button><button data-skinpick="race">🏁 Race</button><button id="cars"></button></span></header>
+<header class="site"><a class="brand" href="#cover"><svg viewBox="-20 -20 40 40" width="30" height="30" aria-hidden="true"><g class="bg"><ellipse cy="-10" rx="6" ry="9" fill="#e3708a"/><ellipse cy="-10" rx="6" ry="9" fill="#e3708a" transform="rotate(72)"/><ellipse cy="-10" rx="6" ry="9" fill="#e3708a" transform="rotate(144)"/><ellipse cy="-10" rx="6" ry="9" fill="#e3708a" transform="rotate(216)"/><ellipse cy="-10" rx="6" ry="9" fill="#e3708a" transform="rotate(288)"/><circle r="6" fill="#f2c14e"/></g><g class="br"><circle r="18" fill="#17171a"/><circle r="13" fill="none" stroke="#e4262f" stroke-width="3.5"/><circle r="7" fill="#c9ccd2"/></g></svg><span id="brand"></span></a><span id="status" role="status">Opening your diary…</span><span class="switch"><button data-skinpick="garden">🌸 Blossom</button><button data-skinpick="race">🏁 Race</button><button id="cars"></button><button id="account">Account</button></span></header>
 <div class="book">
 <div class="side" id="side"><button id="menu" aria-expanded="false" aria-controls="tabs"></button><nav class="tabs" id="tabs" aria-label="Diary sections"></nav></div>
 <div class="hardcover"><div class="track" id="track" aria-hidden="true"><div class="lane l1"><svg viewBox="0 0 124 38"><g class="wind" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".7"><path d="M1 14h11M4 21h8M0 28h10"/></g><ellipse cx="68" cy="35.5" rx="50" ry="2" fill="#0006"/><path d="M16 7h15v4H16z" fill="#ffffff"/><path d="M20 11h4l5 12h-6z" fill="#17181d"/><path d="M22 29V20l20-5 11-7h5l4 7h16l28 8 9 3v3z" fill="#e4262f"/><path d="M44 29l5-8h26l8 8z" fill="#ffffff"/><path d="M61 15a5 5 0 0 1 10 0z" fill="#ffffff"/><path d="M67 12h4v3h-4z" fill="#17181d"/><path d="M58 15q8-10 17 0" fill="none" stroke="#17181d" stroke-width="2"/><path d="M107 30h16v3h-16zM119 25h4v6h-4z" fill="#ffffff"/><g transform="translate(33 27)"><circle r="8.5" fill="#101114"/><g class="rim"><circle r="5" fill="#c9ccd2"/><path d="M0-5V5M-5 0H5" stroke="#4a4d55" stroke-width="1.6"/></g><circle r="6.8" fill="none" stroke="#ffffff" stroke-width="1.2"/></g><g transform="translate(97 27)"><circle r="8.5" fill="#101114"/><g class="rim"><circle r="5" fill="#c9ccd2"/><path d="M0-5V5M-5 0H5" stroke="#4a4d55" stroke-width="1.6"/></g><circle r="6.8" fill="none" stroke="#ffffff" stroke-width="1.2"/></g></svg></div><div class="lane l2"><svg viewBox="0 0 124 38"><g class="wind" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".7"><path d="M1 14h11M4 21h8M0 28h10"/></g><ellipse cx="68" cy="35.5" rx="50" ry="2" fill="#0006"/><path d="M16 7h15v4H16z" fill="#17181d"/><path d="M20 11h4l5 12h-6z" fill="#17181d"/><path d="M22 29V20l20-5 11-7h5l4 7h16l28 8 9 3v3z" fill="#f2b705"/><path d="M44 29l5-8h26l8 8z" fill="#17181d"/><path d="M61 15a5 5 0 0 1 10 0z" fill="#17181d"/><path d="M67 12h4v3h-4z" fill="#17181d"/><path d="M58 15q8-10 17 0" fill="none" stroke="#17181d" stroke-width="2"/><path d="M107 30h16v3h-16zM119 25h4v6h-4z" fill="#17181d"/><g transform="translate(33 27)"><circle r="8.5" fill="#101114"/><g class="rim"><circle r="5" fill="#c9ccd2"/><path d="M0-5V5M-5 0H5" stroke="#4a4d55" stroke-width="1.6"/></g><circle r="6.8" fill="none" stroke="#17181d" stroke-width="1.2"/></g><g transform="translate(97 27)"><circle r="8.5" fill="#101114"/><g class="rim"><circle r="5" fill="#c9ccd2"/><path d="M0-5V5M-5 0H5" stroke="#4a4d55" stroke-width="1.6"/></g><circle r="6.8" fill="none" stroke="#17181d" stroke-width="1.2"/></g></svg></div><div class="lane l3"><svg viewBox="0 0 124 38"><g class="wind" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".7"><path d="M1 14h11M4 21h8M0 28h10"/></g><ellipse cx="68" cy="35.5" rx="50" ry="2" fill="#0006"/><path d="M16 7h15v4H16z" fill="#c8f04a"/><path d="M20 11h4l5 12h-6z" fill="#17181d"/><path d="M22 29V20l20-5 11-7h5l4 7h16l28 8 9 3v3z" fill="#2b6fd6"/><path d="M44 29l5-8h26l8 8z" fill="#c8f04a"/><path d="M61 15a5 5 0 0 1 10 0z" fill="#c8f04a"/><path d="M67 12h4v3h-4z" fill="#17181d"/><path d="M58 15q8-10 17 0" fill="none" stroke="#17181d" stroke-width="2"/><path d="M107 30h16v3h-16zM119 25h4v6h-4z" fill="#c8f04a"/><g transform="translate(33 27)"><circle r="8.5" fill="#101114"/><g class="rim"><circle r="5" fill="#c9ccd2"/><path d="M0-5V5M-5 0H5" stroke="#4a4d55" stroke-width="1.6"/></g><circle r="6.8" fill="none" stroke="#c8f04a" stroke-width="1.2"/></g><g transform="translate(97 27)"><circle r="8.5" fill="#101114"/><g class="rim"><circle r="5" fill="#c9ccd2"/><path d="M0-5V5M-5 0H5" stroke="#4a4d55" stroke-width="1.6"/></g><circle r="6.8" fill="none" stroke="#c8f04a" stroke-width="1.2"/></g></svg></div></div><main class="page" id="page"></main></div>
-<footer class="bar"><span>Private to this account. Whoever runs the site can access its database.</span><span class="switch"><button id="export">Download as text</button><button id="backup">Back up</button><button id="restore">Restore</button><button id="pw">Change password</button><button id="out">Sign out</button></span></footer>
 <input type="file" id="restore-file" accept="application/json,.json" hidden>
 </div>
-<dialog id="pw-box"><form id="pw-form"><h2>Change password</h2><label>New password, at least 10 characters<input type="password" id="pw-new" minlength="10" required autocomplete="new-password"></label><p id="pw-msg" role="status"></p><div class="row"><button>Save password</button><button type="button" id="pw-cancel">Cancel</button></div></form></dialog>
+<dialog id="acc" aria-labelledby="acc-title">
+<div class="acc-top"><h2 id="acc-title">Account</h2><button id="acc-close">Close</button></div>
+<p class="sub">Signed in as <b id="acc-email"></b>. Your writing and photos are encrypted, so only you can open them. <a href="privacy.html">Privacy</a></p>
+<div class="row"><button id="out">Sign out</button><button id="export">Download as text</button><button id="backup">Back up</button><button id="restore">Restore</button></div>
+<p class="sub">Downloaded files are not encrypted. Backups do not include photos.</p>
+<details><summary>Change password</summary><form data-acc="password"><label>Current password<input type="password" name="current" required autocomplete="current-password"></label><label>New password, at least 10 characters<input type="password" name="next" minlength="10" required autocomplete="new-password"></label><label>New password again<input type="password" name="again" required autocomplete="new-password"></label><button>Save password</button></form></details>
+<details><summary>Get a new recovery code</summary><form data-acc="recovery"><p>The old code stops working.</p><label>Current password<input type="password" name="current" required autocomplete="current-password"></label><button>Make a new code</button></form><output id="acc-code"></output></details>
+<details><summary>Delete my account</summary><form data-acc="delete"><p>This erases every page and photo for good.</p><label>Current password<input type="password" name="current" required autocomplete="current-password"></label><label>Type DELETE to confirm<input name="sure" required autocomplete="off"></label><button>Delete everything</button></form></details>
+<p id="acc-msg" role="status"></p>
+</dialog>
 </div>
 <script src="config.js"></script>
 <script src="vendor/supabase-2.121.0.js"></script>
+<script src="encrypt.js"></script>
 <script src="backend.js"></script>
 </body>
 </html>

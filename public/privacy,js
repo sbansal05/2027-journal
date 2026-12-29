@@ -1,0 +1,2 @@
+const contact = (window.DIARY_CONFIG || {}).contact;
+if (contact) { const a = document.createElement('a'); a.href = 'mailto:' + contact; a.textContent = contact; document.getElementById('contact').replaceChildren('Write to ', a, '.'); }

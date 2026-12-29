@@ -2,7 +2,7 @@ const Y=2027,MN=['January','February','March','April','May','June','July','Augus
 const TABS=[['cover','Home','#eecb80'],['today','Today','#e9bcb4'],['year','My Year','#eab39a'],['goals','Goals','#f4cf7e'],['calendar','Calendar','#c5cf9a'],['month','Monthly','#b4c7a0'],['week','Weekly','#a9c4b4'],['day','Journal','#e3a090'],['memories','Memories','#eecb80'],['firsts','Firsts','#c5cf9a'],['recap','Recap','#b4c7a0'],['search','Search','#a9c4b4'],['habits','Habits','#c9b6c9'],['skincare','Skincare','#e9bcb4'],['health','Health','#edb0a0'],['spirit','Spiritual','#d3bccb'],['money','Money','#c6d8b0'],['lists','Lists','#f0d3a4'],['review','Year Review','#f2b8a2']];
 const GROUPS=[['Start',['cover','today','search']],['Plan',['year','goals','calendar','month','week']],['Write',['day','memories','firsts']],['Wellbeing',['habits','skincare','health','spirit']],['Keep track',['money','lists']],['Look back',['recap','review']]];
 const ABOUT={today:'A one-minute check-in: mood, habits, water',search:'Find anything you have written',year:'Your letter, vision and big goals',goals:'One page for each part of life',calendar:'Note plans on any date',month:'Focus, goals and wins for the month',week:'Priorities and a plan for each day',day:'A full page for every day of 2027',memories:'All your photos in one place',firsts:'Things you did for the first time',habits:'Tick off habits and build streaks',skincare:'Routines, products and skin notes',health:'Movement, meals, sleep and check-ups',spirit:'Whatever keeps you grounded',money:'Spending and savings, month by month',lists:'Books, places, gifts and ideas',recap:'Each month gathered for you',review:'Look back in December'};
-const AREAS=[['work','Work','Land a Solana developer role'],['health','Health','Move my body 4 days a week'],['skincare','Skincare','Sunscreen every single morning'],['life','Life','Plan one trip with people I love'],['spirit','Spiritual','Sit quietly for 10 minutes a day'],['learn','Learning','Finish one course properly'],['money','Money','Save a fixed amount each month'],['people','Relationships','Call home more often']];
+const AREAS=[['work','Work','Take one step towards work I love'],['health','Health','Move my body 4 days a week'],['skincare','Skincare','Sunscreen every single morning'],['life','Life','Plan one trip with people I love'],['spirit','Spiritual','Sit quietly for 10 minutes a day'],['learn','Learning','Finish one course properly'],['money','Money','Save a fixed amount each month'],['people','Relationships','Call home more often']];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.toISOString().slice(0,10);
@@ -15,12 +15,9 @@ const W0=Date.UTC(2026,11,28);
 let month=inYear?now.getMonth():0,day=inYear?today:'2027-01-01',week=inYear?Math.floor((Date.parse(today)-W0)/6048e5):0,area='work';
 
 let cache={},dirty={},ready=false,busy=false,timer,saves=0;
-const DRAFT='diary2027-draft-'+backend.uid; // unsaved writing, kept on this device until the database has it
-const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
-const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
 const get=(k,f,d='')=>dirty[k]&&f in dirty[k]?dirty[k][f]:cache[k]&&f in cache[k]?cache[k][f]:d;
 const status=t=>document.getElementById('status').textContent=t;
-function put(k,f,v){(dirty[k]??={})[f]=v;lsSet(DRAFT,dirty);status(ready?'Saving…':'Connecting… your writing is kept');clearTimeout(timer);timer=setTimeout(flush,700)}
+function put(k,f,v){(dirty[k]??={})[f]=v;backend.keepDraft(dirty);status(ready?'Saving…':'Connecting… your writing is kept');clearTimeout(timer);timer=setTimeout(flush,700)}
 async function flush(){
  if(busy||!ready)return;
  busy=true;clearTimeout(timer);
@@ -30,7 +27,7 @@ async function flush(){
    cache[k]=await backend.save(k,sent);saves++;
    for(const f in sent)if(dirty[k]&&dirty[k][f]===sent[f])delete dirty[k][f];
    if(dirty[k]&&!Object.keys(dirty[k]).length)delete dirty[k];
-   lsSet(DRAFT,dirty);
+   backend.keepDraft(dirty);
   }
   status('Saved ✓');busy=false;
   if(Object.keys(dirty).length)flush();
@@ -58,7 +55,7 @@ const head=(t,s)=>`<h2>${t}</h2><p class="sub">${s}</p>`;
 const monthPick=()=>`<div class="row">${MN.map((m,i)=>`<button data-month="${i}" aria-pressed="${i===month}">${m.slice(0,3)}</button>`).join('')}</div>`;
 const days=m=>utc(Y,m+1,0).getUTCDate();
 
-const HAB=['Wake up on time','Drink 2L water','Move / workout','Read 10 pages','Code for 1 hour','Meditate / pray','AM skincare','PM skincare','Journal','Sleep by 11:30','',''];
+const HAB=['Wake up on time','Drink 2L water','Move / workout','Read 10 pages','Learn for 30 minutes','Meditate / pray','AM skincare','PM skincare','Journal','Sleep by 11:30','',''];
 const AM=['Cleanser','Serum','Moisturiser','Sunscreen','',''],PM=['Cleanser','Treatment','Moisturiser','Lip balm','',''];
 
 const race=()=>get('me','skin')==='race';
@@ -82,7 +79,10 @@ const SCENE={'':'none','😄':'great','🙂':'good','😐':'okay','😔':'low','
 const written=k=>['pic0','pic1','pic2','pic3','entry','mood','prompt','bloom','seed','weed','stk','stks','thanks0','thanks1','thanks2','g0','g1','g2','learned','sleep'].some(f=>get(k,f));
 const garden=()=>`<div class="legend">${moods().map(([v,l])=>`<span><b style="color:${moodCol(v)}">✿</b> ${moodName(l)}</span>`).join('')}<span><b style="color:var(--soft)">✿</b> No mood picked</span></div><div class="garden">${MN.map((m,i)=>`<span>${m.slice(0,3)}</span><div>${Array.from({length:days(i)},(_,j)=>{const d=`${Y}-${pad(i+1)}-${pad(j+1)}`,k='day-'+d,on=written(k),mood=get(k,'mood');return `<a href="#day" data-day="${d}" title="${j+1} ${m}" aria-label="${j+1} ${m}${on?', written':''}" style="color:${moodCol(mood)||'var(--soft)'}">${on?'✿':'·'}</a>`}).join('')}</div>`).join('')}</div>`;
 let uploading='',armed='';
-const src=id=>esc(backend.photoUrl(id));
+// Photos arrive locked, so each one is fetched and unlocked when it comes near the screen.
+const src=id=>(backend.photoUrl(id)||'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==')+'" data-photo="'+esc(id);
+const seen=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const img=e.target;seen.unobserve(img);if(!backend.photoUrl(img.dataset.photo))backend.loadPhoto(img.dataset.photo).then(u=>{img.src=u},()=>{img.alt='This photo could not be loaded'})}),{rootMargin:'400px'});
+new MutationObserver(()=>document.querySelectorAll('#page img[data-photo]').forEach(i=>seen.observe(i))).observe(document.getElementById('page'),{childList:true,subtree:true});
 function photos(k){let h='',free=-1;for(let i=0;i<4;i++){const id=get(k,'pic'+i);if(!id){if(free<0)free=i;continue}
  h+=`<figure class="polaroid" style="margin:0"><img src="${src(id)}" alt="${esc(get(k,'cap'+i)||'Memory photo')}">${tx(k,'cap'+i,'write a caption…',undefined,'Photo caption')}<button data-remove="${i}">${armed===k+i?'Tap again to delete for good':'Remove'}</button></figure>`}
  if(free>=0)h+=uploading===k?'<div class="add" role="status">Pressing your photo into the page…</div>':`<label class="add">${flower(44,'#e3a090')}<span>Add a memory photo</span><input type="file" accept="image/*" data-slot="${free}"></label>`;
@@ -94,7 +94,7 @@ async function addPhoto(k,i,file){
  catch(e){msg=navigator.onLine?'That photo could not be added. Try a JPG or PNG.':'You are offline. Add the photo when you are back online.'}
  uploading='';render();if(msg&&$('picmsg'))$('picmsg').textContent=msg}
 async function removePhoto(i){const k='day-'+day;if(armed!==k+i){armed=k+i;render();return}armed='';const id=get(k,'pic'+i);try{await backend.removePhoto(id)}catch(e){if($('picmsg'))$('picmsg').textContent='Could not remove it. Please try again.';return}put(k,'pic'+i,'');put(k,'cap'+i,'');render()}
-const memories=()=>{const all=[];for(let t=Date.UTC(Y,0,1);t<Date.UTC(Y+1,0,1);t+=864e5){const d=iso(new Date(t)),k='day-'+d;for(let i=0;i<4;i++){const id=get(k,'pic'+i);if(id)all.push(`<figure class="polaroid" style="margin:0"><img loading="lazy" src="${src(id)}" alt="${esc(get(k,'cap'+i)||'Memory photo')}"><figcaption style="font:21px Caveat,cursive">${esc(get(k,'cap'+i))}</figcaption><a href="#day" data-day="${d}">${nice(new Date(t),{day:'numeric',month:'long'})}: open page</a></figure>`)}}
+const memories=()=>{const all=[];for(let t=Date.UTC(Y,0,1);t<Date.UTC(Y+1,0,1);t+=864e5){const d=iso(new Date(t)),k='day-'+d;for(let i=0;i<4;i++){const id=get(k,'pic'+i);if(id)all.push(`<figure class="polaroid" style="margin:0"><img src="${src(id)}" alt="${esc(get(k,'cap'+i)||'Memory photo')}"><figcaption style="font:21px Caveat,cursive">${esc(get(k,'cap'+i))}</figcaption><a href="#day" data-day="${d}">${nice(new Date(t),{day:'numeric',month:'long'})}: open page</a></figure>`)}}
  return all.length?`<div class="photos">${all.join('')}</div>`:'<p class="note">No photos yet. Add one on any journal page and it will appear here. <a href="#day">Open today\'s page</a></p>'};
 
 let extra=0;
@@ -148,7 +148,7 @@ function capsule(){const sealed=get('capsule','sealed',false),open=today>=`${Y}-
  return open?`<div class="note"><b>💌 Your letter from earlier this year</b><p style="font:21px/30px Caveat,cursive;white-space:pre-wrap">${esc(get('capsule','text'))}</p></div>`:'<div class="note"><div class="envelope">💌</div><p style="text-align:center">Sealed. See you on 31 December 2027.</p></div>'}
 
 function recap(){const mm=pad(month+1),n=days(month);let count=0,water=0,wd=0;const tally={},pics=[];
- for(let i=1;i<=n;i++){const k=`day-${Y}-${mm}-${pad(i)}`;if(written(k))count++;const m=get(k,'mood');if(m)tally[m]=(tally[m]||0)+1;const w=+get(k,'water',0)||0;if(w){water+=w;wd++}for(let p=0;p<4;p++){const id=get(k,'pic'+p);if(id)pics.push(`<figure class="polaroid" style="margin:0"><img loading="lazy" src="${src(id)}" alt="${esc(get(k,'cap'+p)||'Memory photo')}"><figcaption style="font:20px Caveat,cursive">${esc(get(k,'cap'+p))}</figcaption></figure>`)}}
+ for(let i=1;i<=n;i++){const k=`day-${Y}-${mm}-${pad(i)}`;if(written(k))count++;const m=get(k,'mood');if(m)tally[m]=(tally[m]||0)+1;const w=+get(k,'water',0)||0;if(w){water+=w;wd++}for(let p=0;p<4;p++){const id=get(k,'pic'+p);if(id)pics.push(`<figure class="polaroid" style="margin:0"><img src="${src(id)}" alt="${esc(get(k,'cap'+p)||'Memory photo')}"><figcaption style="font:20px Caveat,cursive">${esc(get(k,'cap'+p))}</figcaption></figure>`)}}
  const top=HAB.map((h,r)=>({name:habitName(r),c:Array.from({length:n},(_,i)=>get('hab-'+mm,`h${r}-${i+1}`,false)).filter(Boolean).length})).filter(x=>x.name&&x.c).sort((a,b)=>b.c-a.c).slice(0,5);
  const first=[];for(let i=0;i<200;i++)if(String(get('firsts','date'+i)).startsWith(`${Y}-${mm}`)&&get('firsts','what'+i))first.push(`<p>✿ ${esc(get('firsts','what'+i))}</p>`);
  const none='<p class="sub">Nothing yet.</p>',wins=get('m-'+mm,'wins');
@@ -175,7 +175,7 @@ function results(){const t=q.trim().toLowerCase();if(t.length<2)return '<p class
 const WORDS=[['the blossom journal of','the race logbook of'],['bloom at your own pace 🌼','one lap at a time 🏁'],['Plant my goals','Set my targets'],['Dear diary, here is what bloomed…','Race notes from today…'],["Today's little prompt:","Today's radio check:"],['Seed: my intention','Target: my intention'],['Bloom: best moment','Fastest lap: best moment'],['Weed: what I am letting go','Drag: what I am letting go'],['Water the blossoms','Refuel: water'],['My mood blossoms','My season map'],['Every day you write grows a flower in the colour of its mood.','Every day you write raises a flag in the colour of its mood.'],['flowers in bloom. Tap a bud when a habit is done.','laps completed. Tap a tyre when a habit is done.'],['🌱 Plant another first','🏁 Add another first'],[' in bloom',' race report'],['A quiet corner for whatever grounds you.','Your cool-down lap.']];
 function reword(){if(!race())return;const w=document.createTreeWalker($('page'),NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(!n.parentElement.closest('h2,h3,.sub,.cover p,.btn,button[data-more],.note>b'))continue;for(const [a,b] of WORDS)if(n.nodeValue.includes(a))n.nodeValue=n.nodeValue.replace(a,b)}
  $('page').querySelectorAll('.garden a,.legend b,.two p>b').forEach(e=>{if(e.textContent==='✿')e.textContent='⚑'})}
-function paint(){const nm=String(get('me','name','Siddhi')).trim();$('brand').textContent=(nm?nm+(/s$/i.test(nm)?'’ ':'’s '):'My ')+Y;document.documentElement.dataset.skin=race()?'race':'garden';document.querySelectorAll('[data-skinpick]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.skinpick==='race')===race()));const off=get('me','cars')==='off';document.documentElement.classList.toggle('parked',off);$('cars').textContent=off?'▶ Start cars':'⏸ Pause cars'}
+function paint(){const nm=String(get('me','name')).trim();$('brand').textContent=(nm?nm+(/s$/i.test(nm)?'’ ':'’s '):'My ')+Y+(nm?'':' Diary');document.documentElement.dataset.skin=race()?'race':'garden';document.querySelectorAll('[data-skinpick]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.skinpick==='race')===race()));const off=get('me','cars')==='off';document.documentElement.classList.toggle('parked',off);$('cars').textContent=off?'▶ Start cars':'⏸ Pause cars'}
 function menu(open){$('side').classList.toggle('open',open);$('menu').setAttribute('aria-expanded',open)}
 
 function home(){let w=0,p=0;for(let t=Date.UTC(Y,0,1);t<Date.UTC(Y+1,0,1);t+=864e5){const k='day-'+iso(new Date(t));if(written(k))w++;for(let i=0;i<4;i++)if(get(k,'pic'+i))p++}
@@ -226,7 +226,7 @@ recap,
 search:()=>head('Search','Find anything you have written.')+`<input type="text" id="q" placeholder="pottery, birthday, exam…" aria-label="Search your diary" value="${esc(q)}"><div id="hits">${results()}</div>`,
 firsts:()=>head('My Firsts','Everything I did for the very first time.')+firsts(),
 memories:()=>head('Memories','Your year in little snapshots.')+memories(),
-cover:()=>`<div class="cover">${bunch()}<p>the blossom journal of</p>${tx('me','name','your name','Siddhi','Your name')}<h1>2027</h1><p>bloom at your own pace 🌼</p>${tx('me','word',race()?'my one word for the year':'the seed word for my year')}<div class="row" style="justify-content:center;margin-top:24px"><a class="btn" href="#today">Open today</a><a class="btn" href="#year">Plant my goals</a></div></div>`+home(),
+cover:()=>`<div class="cover">${bunch()}<p>the blossom journal of</p>${tx('me','name','your name',undefined,'Your name')}<h1>2027</h1><p>bloom at your own pace 🌼</p>${tx('me','word',race()?'my one word for the year':'the seed word for my year')}<div class="row" style="justify-content:center;margin-top:24px"><a class="btn" href="#today">Open today</a><a class="btn" href="#year">Plant my goals</a></div></div>`+home(),
 year:()=>head('My Year','Set this up once, then come back when you need reminding.')+sec('Time capsule',capsule())+sec('Letter to myself',ta('year','letter',6,'Dear me, by December 2027…'))+`<div class="two">${sec('Vision board in words',ta('year','vision',7,'What I want this year to look and feel like'))}${sec('Leaving behind in 2026',ta('year','leave',7))}${sec('Top 5 goals of 2027',goals('year',5,'The one that matters most'))}${sec('Birthdays and important dates',ta('year','dates',7,'12 March: …'))}</div>`,
 goals:()=>{const [id,name,ph]=AREAS.find(a=>a[0]===area),k='goal-'+id;return head('Goals','One page for each part of life.')+`<div class="row">${AREAS.map(a=>`<button data-area="${a[0]}" aria-pressed="${a[0]===area}">${a[1]}</button>`).join('')}</div>`+sec(name+': why it matters to me',ta(k,'why',2))+sec('Goals and deadlines',Array.from({length:6},(_,i)=>`<div class="goal">${cb(k,'gc'+i,'Done')}${tx(k,'g'+i,i?'':'e.g. '+ph,undefined,'Goal '+(i+1))}<input type="date" ${A(k,'d'+i)} value="${esc(get(k,'d'+i))}" aria-label="Deadline ${i+1}"></div>`).join(''))+`<div class="two">${[1,2,3,4].map(q=>sec(['Jan to Mar','Apr to Jun','Jul to Sep','Oct to Dec'][q-1],ta(k,'q'+q,4,'Milestones'))).join('')}</div>`+sec('Small next steps',goals(k,5,'Something I can do this week','s'))},
 calendar:()=>{const off=(utc(Y,month,1).getUTCDay()+6)%7;let c=DN.map(d=>`<b>${d}</b>`).join('')+'<div class="blank"></div>'.repeat(off);for(let d=1;d<=days(month);d++){const s=`${Y}-${pad(month+1)}-${pad(d)}`;c+=`<div class="cell${s===today?' now':''}"><a href="#day" data-day="${s}">${d} <small>${DN[(off+d-1)%7]}</small></a>${ta('m-'+pad(month+1),'ev'+d,2,'','Plans for '+d+' '+MN[month])}</div>`}return head(MN[month]+' '+Y,'Note plans in any box. Tap a date to open its diary page.')+monthPick()+`<div class="cal">${c}</div>`},
@@ -309,19 +309,26 @@ const everything=()=>{const all={...cache};for(const k in dirty)all[k]={...all[k
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}
 $('export').onclick=()=>{const all=everything();download('diary-2027.txt',Object.keys(all).filter(k=>!(k==='capsule'&&all[k].sealed&&today<'2027-12-31')).sort().map(k=>'== '+k+' ==\n'+Object.entries(all[k]).filter(([f,v])=>v!==''&&v!==false&&!/^pic\d/.test(f)).map(([f,v])=>f==='stks'?'stickers: '+JSON.parse(v).map(s=>s.e).join(' '):f+': '+v).join('\n')).join('\n\n')||'Nothing written yet.','text/plain')};
 $('backup').onclick=()=>download('diary-2027-backup.json',JSON.stringify({diary:2027,pages:everything()},null,1),'application/json');
-$('restore').onclick=()=>$('restore-file').click();
+$('restore').onclick=()=>{$('acc').close();$('restore-file').click()};
 $('restore-file').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;
  let pages;try{const d=JSON.parse(await file.text());if(d.diary!==2027||typeof d.pages!=='object')throw 0;pages=Object.entries(d.pages).filter(([k,b])=>/^[a-z0-9-]{1,64}$/.test(k)&&b&&typeof b==='object')}catch(x){status('That file is not a diary backup.');return}
  if(!confirm(`Restore ${pages.length} pages? Where a page already has writing in the same box, the backup replaces it.`))return;
  for(const [k,b] of pages)for(const [f,v] of Object.entries(b))if(['string','boolean','number'].includes(typeof v)&&!(/^pic\d/.test(f)&&v&&!String(v).startsWith(backend.uid+'/')))put(k,f,v);
  render()};
 // Account
-$('pw').onclick=()=>{$('pw-msg').textContent='';$('pw-box').showModal()};
-$('pw-cancel').onclick=()=>$('pw-box').close();
-$('pw-form').onsubmit=async e=>{e.preventDefault();try{await backend.changePassword($('pw-new').value);$('pw-new').value='';$('pw-box').close();status('Password changed ✓')}catch(x){$('pw-msg').textContent=x.message||'Could not change it. Please try again.'}};
+const accSay=t=>{$('acc-msg').textContent=t};
+$('account').onclick=()=>{accSay('');$('acc-code').textContent='';$('acc').showModal()};
+$('acc-close').onclick=()=>$('acc').close();
+$('acc').addEventListener('close',()=>{$('acc').querySelectorAll('form').forEach(f=>f.reset());$('acc').querySelectorAll('details').forEach(d=>d.open=false);$('acc-code').textContent=''});
+$('acc').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button'),v=n=>f.elements[n].value;b.disabled=true;accSay('One moment…');
+ try{
+  if(f.dataset.acc==='password'){if(v('next')!==v('again')){accSay('The two new passwords are not the same.');return}await backend.changePassword(v('current'),v('next'));f.reset();accSay('Password changed ✓')}
+  else if(f.dataset.acc==='recovery'){const c=await backend.newRecoveryCode(v('current'));f.reset();$('acc-code').textContent=c;backend.saveCode(c);accSay('Your new code is above and was downloaded. Keep it safe.')}
+  else{if(v('sure').trim().toUpperCase()!=='DELETE'){accSay('Type DELETE to confirm.');return}await backend.deleteAccount(v('current'))}
+ }catch(x){console.warn(x);accSay(x.code==='invalid_credentials'?'That is not your current password.':backend.friendly(x))}finally{b.disabled=false}});
 $('out').onclick=async()=>{await flush();if(Object.keys(dirty).length&&!confirm('Some writing is not saved online yet. It will stay on this device until you sign in here again. Sign out anyway?'))return;await backend.signOut()};
 
-Object.assign(dirty,lsGet(DRAFT));
+Object.assign(dirty,backend.draft);
 if(Object.keys(dirty).length)render();
 pull();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
