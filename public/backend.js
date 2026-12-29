@@ -139,7 +139,7 @@
     try { await actions[mode](); if (mode === was) say(''); } catch (x) { console.warn(x); say(friendly(x)); }
     $('login-go').disabled = false;
   });
-  const saveCode = code => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([`My 2027 Diary recovery code\n\n${code}\n\nKeep this somewhere safe and private. With it and access to your email, you can get back into your diary if you forget your password.\n`], { type: 'text/plain' })); a.download = 'diary-recovery-code.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); };
+  const saveCode = code => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([`Petals & Pitstops recovery code\n\n${code}\n\nKeep this somewhere safe and private. With it and access to your email, you can get back into your diary if you forget your password.\n`], { type: 'text/plain' })); a.download = 'diary-recovery-code.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); };
   $('code-copy').onclick = async () => { try { await navigator.clipboard.writeText($('code-text').textContent); say('Copied.'); } catch { say('Select the code and copy it.'); } };
   $('code-save').onclick = () => saveCode($('code-text').textContent);
 
